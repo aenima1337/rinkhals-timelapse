@@ -1,0 +1,23 @@
+﻿name: Test Timelapse
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  render-tests:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker build -t rinkhals-timelapse:test .
+      - name: Run tests under the production resource limits
+        run: >-
+          docker run --rm --init --network none
+          --memory 1g --memory-swap 1536m --cpus 1.5 --pids-limit 128
+          -e VERIFY_RENDER_LIMITS=1
+          -v "$PWD/tests:/tests:ro" rinkhals-timelapse:test
+          python -m unittest discover -s /tests -v

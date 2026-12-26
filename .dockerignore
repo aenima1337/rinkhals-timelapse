@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!LICENSE
+!app/
+!app/*.py
+!app/requirements.txt
+!app/static/
+!app/static/**
+!app/templates/
+!app/templates/**
+!tests/
+!tests/*.py

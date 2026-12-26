@@ -1,0 +1,35 @@
+services:
+  rinkhals-timelapse:
+    image: ${TIMELAPSE_IMAGE:-rinkhals-timelapse:local}
+    build: .
+    container_name: rinkhals-timelapse
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${TIMELAPSE_BIND:-0.0.0.0}:${TIMELAPSE_PORT:-5005}:5005"
+    mem_limit: ${TIMELAPSE_MEMORY:-1g}
+    memswap_limit: ${TIMELAPSE_MEMORY_SWAP:-1536m}
+    cpus: ${TIMELAPSE_CPUS:-1.5}
+    pids_limit: ${TIMELAPSE_PIDS:-128}
+    stop_grace_period: 30s
+    environment:
+      STATE_DIR: /app/data
+      TIMELAPSE_MEMORY: ${TIMELAPSE_MEMORY:-1g}
+      TIMELAPSE_MEMORY_SWAP: ${TIMELAPSE_MEMORY_SWAP:-1536m}
+      TIMELAPSE_CPUS: ${TIMELAPSE_CPUS:-1.5}
+      TIMELAPSE_PIDS: ${TIMELAPSE_PIDS:-128}
+    volumes:
+      - ${TIMELAPSE_SNAPSHOTS:-./snapshots}:/app/snapshots
+      - ${TIMELAPSE_VIDEOS:-./videos}:/app/videos
+      - ${TIMELAPSE_DATA:-./data}:/app/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "${TIMELAPSE_LOG_SIZE:-10m}"
+        max-file: "${TIMELAPSE_LOG_FILES:-3}"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:5005/healthz', timeout=2).close()"]
+      interval: 30s
+      timeout: 4s
+      start_period: 15s
+      retries: 3
