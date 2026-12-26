@@ -1,0 +1,125 @@
+﻿<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rinkhals Timelapse</title>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('rinkhals-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); } catch {}</script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+  <script defer src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-mark" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16m8-16v16M3 9h5m8 0h5M3 15h5m8 0h5"/></symbol>
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/></symbol>
+    <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M7 3h10m-7 7 5 3-5 3z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><path d="M20.8 13.2A9 9 0 0 1 10.8 3a9 9 0 1 0 10 10.2Z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zm9 10-9 5-9-5m18 5-9 5-9-5"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-storage" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 13h18m-14 3h.01m4 0h.01"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 3v3m6-3v3m-6 12v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></symbol>
+  </svg>
+  <aside class="rail">
+    <a class="brand" href="#dashboard"><span class="brand-icon"><svg><use href="#i-mark"/></svg></span><span>Rinkhals<small>Timelapse</small></span></a>
+    <nav aria-label="Main navigation">
+      <a href="#dashboard" data-nav="dashboard"><svg><use href="#i-dashboard"/></svg>Dashboard</a>
+      <a href="#gallery" data-nav="gallery"><svg><use href="#i-gallery"/></svg>Gallery</a>
+      <a href="#settings" data-nav="settings"><svg><use href="#i-settings"/></svg>Settings</a>
+    </nav>
+    <a class="credit" href="https://github.com/aenima1337/Rinkhals-Timelapse" rel="noopener noreferrer" target="_blank">Rinkhals Timelapse by aenima1337</a>
+  </aside>
+  <main>
+    <header class="topbar">
+      <h1 id="title">Dashboard</h1>
+      <div class="top-actions"><span id="connection" class="pill"><i></i><span>Connecting</span></span>
+      <button class="icon-button" id="theme" aria-label="Switch color theme" title="Switch color theme"><svg><use href="#i-theme"/></svg></button></div>
+    </header>
+    <p id="notice" role="status" class="notice" hidden></p>
+    <section id="dashboard" class="view" aria-label="Dashboard">
+      <div class="stats">
+        <section class="panel metric"><span><svg><use href="#i-layers"/></svg>Captured frames</span><strong id="frames">0</strong><small id="estimate">0s estimated clip</small></section>
+        <section class="panel metric"><span><svg><use href="#i-queue"/></svg>Render queue</span><strong id="queue-count">0</strong><small id="queue-summary">No jobs running</small></section>
+        <section class="panel metric"><span><svg><use href="#i-cpu"/></svg>Container memory</span><strong id="memory">—</strong><small id="memory-limit">Waiting for metrics</small></section>
+        <section class="panel metric"><span><svg><use href="#i-storage"/></svg>Video storage</span><strong id="disk-free">—</strong><small id="disk-used">Waiting for metrics</small></section>
+      </div>
+      <div class="overview">
+        <section class="panel camera-panel">
+          <div class="panel-heading"><h2>Printer camera</h2><span id="camera-label" class="pill"><i></i><span>Connecting</span></span></div>
+          <div class="camera-stage">
+            <div class="camera-empty" id="camera-empty"><svg><use href="#i-camera"/></svg><strong id="camera-message">Waiting for camera</strong><span>Set the snapshot URL in Settings.</span></div>
+            <img id="camera" alt="Printer camera snapshot" hidden>
+          </div>
+        </section>
+        <section class="panel print-panel">
+          <div class="panel-heading"><h2>Current print</h2><span id="print-state" class="pill">Unknown</span></div>
+          <div class="print-file"><span>Print file</span><strong id="filename">No print detected</strong></div>
+          <div class="meter-label"><span>Print progress</span><strong id="print-percent">0%</strong></div>
+          <progress id="print-progress" max="100" value="0" aria-label="Print progress"></progress>
+          <dl class="details"><div><dt>Capture mode</dt><dd id="mode">Layer change</dd></div><div><dt>Capture interval</dt><dd id="interval">—</dd></div><div><dt>Clip duration</dt><dd id="duration">0s</dd></div></dl>
+          <p id="capture-error" class="inline-error" hidden></p>
+          <div class="render-now">
+            <div class="panel-heading"><h2>Current render</h2><span id="render-state" class="pill">Idle</span></div>
+            <p id="render-label" class="muted">No video is encoding.</p>
+            <progress id="render-progress" max="100" value="0" aria-label="Current render progress" hidden></progress>
+          </div>
+        </section>
+      </div>
+      <div class="overview lower">
+        <section class="panel">
+          <div class="panel-heading"><h2>Rendering queue</h2><button id="manual" class="button">Render saved frames</button></div>
+          <div id="jobs" class="jobs"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-heading"><h2>Container usage</h2></div>
+          <div class="meter-label"><span>CPU</span><strong id="cpu">—</strong></div><progress id="cpu-progress" max="100" value="0" aria-label="CPU usage"></progress>
+          <div class="meter-label"><span>Memory</span><strong id="ram-pct">—</strong></div><progress id="ram-progress" max="100" value="0" aria-label="Memory usage"></progress>
+          <dl class="details"><div><dt>Processes and threads</dt><dd id="pids">—</dd></div><div><dt>Snapshot storage free</dt><dd id="snapshot-free">—</dd></div></dl>
+        </section>
+      </div>
+      <details class="panel activity"><summary>Recent activity</summary><ul id="activity"></ul></details>
+    </section>
+    <section id="gallery" class="view" hidden aria-label="Gallery">
+      <div class="panel gallery-toolbar">
+        <label class="search"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="Search timelapses" aria-label="Search timelapses"></label>
+        <select id="filter" aria-label="Filter timelapses"><option value="all">All videos</option><option value="managed">Rendered here</option><option value="imported">Existing videos</option></select>
+        <select id="sort" aria-label="Sort timelapses"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name</option><option value="largest">Largest first</option></select>
+      </div>
+      <div id="clips" class="clips"></div>
+      <div id="pages" class="pagination" hidden><button class="button" id="prev">Previous</button><span id="page"></span><button class="button" id="next">Next</button></div>
+    </section>
+    <section id="settings" class="view" hidden aria-label="Settings">
+      <form id="settings-form" class="settings-grid">
+        <section class="panel"><div class="panel-heading"><h2>Printer connection</h2></div>
+          <label>Printer IP or hostname<input name="printer_ip" required></label>
+          <label>Camera snapshot URL<input name="camera_url" type="url" placeholder="Use the printer’s default snapshot URL"></label>
+          <button type="button" class="button" id="test">Test connection</button><p id="test-result" role="status" hidden></p>
+        </section>
+        <section class="panel"><div class="panel-heading"><h2>Capture</h2></div>
+          <label>Capture mode<select name="mode"><option value="layer">Layer change</option><option value="time">Time-based</option></select></label>
+          <label>Capture interval (seconds)<input name="interval" type="number" min="0" max="3600"><small>In time-based mode, use 0 to target a 15-second clip with Smart Time.</small></label>
+        </section>
+        <section class="panel"><div class="panel-heading"><h2>Video and rendering</h2></div>
+          <div class="form-row"><label>Maximum resolution<select name="resolution"><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option></select></label><label>Frames per second<input name="fps" type="number" min="1" max="60" required></label></div>
+          <div class="form-row"><label>Quality (CRF)<input name="quality" type="number" min="16" max="35" required><small>Lower values give higher quality and larger files.</small></label><label>FFmpeg threads<input name="threads" type="number" min="1" max="2" required><small>Applies to decoding, filters, and encoding.</small></label></div>
+          <div class="form-row"><label>Render timeout (seconds)<input name="timeout" type="number" min="5" max="14400" required></label><label>Automatic retries<input name="retries" type="number" min="0" max="3" required></label></div>
+        </section>
+        <section class="panel"><div class="panel-heading"><h2>Storage and retention</h2></div>
+          <dl id="locations" class="details locations"></dl><p class="muted">Change the host storage folders through the Compose volume settings.</p>
+          <label>Keep successfully rendered frames (days)<input name="retention_days" type="number" min="0" max="3650" required><small>Use 0 to keep all frames. Failed render sources are protected. Videos are kept until deleted.</small></label>
+        </section>
+        <section class="panel wide"><div class="panel-heading"><h2>Docker resource limits</h2></div>
+          <p class="muted">Set these values in the Compose <code>.env</code> file and recreate the container to apply them.</p>
+          <dl id="limits" class="details locations"></dl>
+        </section>
+        <div class="wide"><button class="button primary">Save settings</button></div>
+      </form>
+    </section>
+  </main>
+  <dialog id="player-dialog"><div class="dialog-heading"><h2 id="player-title">Timelapse</h2><button class="button" data-close>Close</button></div><video id="player" controls playsinline></video><div class="dialog-actions"><a id="download" class="button primary">Download</a></div></dialog>
+  <dialog id="action-dialog"><form id="action-form"><div class="dialog-heading"><h2 id="action-title"></h2></div><p id="action-text"></p><label id="action-input-label" hidden>Video name<input id="action-input" maxlength="180"></label><label id="source-label" hidden>Captured frames<select id="sources"></select></label><div class="dialog-actions"><button type="button" class="button" data-close>Cancel</button><button id="confirm" class="button primary">Confirm</button></div><p id="action-error" class="inline-error" role="alert" hidden></p></form></dialog>
+</body>
+</html>

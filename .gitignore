@@ -1,0 +1,13 @@
+.test-deps/
+.venv/
+__pycache__/
+.env
+/data/
+/snapshots/
+/videos/
+/app/data/
+/app/config.json
+/app/snapshots/*
+!/app/snapshots/gitkeep
+/app/videos/*
+!/app/videos/gitkeep
